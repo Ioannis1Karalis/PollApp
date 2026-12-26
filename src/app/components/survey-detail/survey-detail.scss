@@ -1,0 +1,228 @@
+.detail-page {
+  min-height: 100vh;
+  background-color: #FFFFFF;
+  color: #2B2132;
+  font-family: 'Mulish', sans-serif;
+  padding: 32px 60px 60px;
+  box-sizing: border-box;
+}
+
+.top-bar {
+  max-width: 1200px;
+  margin: 0 auto 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .logo img {
+    height: 40px;
+  }
+
+  .btn-create {
+    background-color: #FCD5A1;
+    color: #2B2132;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #F4A261;
+    }
+  }
+}
+
+.content-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 50px;
+  align-items: start;
+}
+
+/* Linker Kasten */
+.survey-box {
+  background-color: #F4F1F6;
+  border-radius: 0 120px 0 0;
+  padding: 36px 44px;
+
+  .badge-published {
+    display: inline-block;
+    background-color: #F5B971;
+    color: #2B2132;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 4px 12px 4px 4px;
+    margin-bottom: 12px;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #4A3F52;
+    margin-bottom: 16px;
+  }
+
+  .survey-title {
+    font-family: 'Nerko One', sans-serif;
+    color: #F4933E;
+    font-size: 46px;
+    line-height: 1.05;
+    font-weight: 400;
+    margin: 0 0 16px;
+  }
+
+  .survey-description {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #3B3042;
+    margin: 0 0 36px;
+  }
+
+  .questions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 28px;
+    margin-bottom: 40px;
+
+    .question-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #6B6273;
+      margin: 0 0 14px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+
+      input[type='checkbox'] {
+        margin-top: 2px;
+        accent-color: #F4933E;
+        cursor: pointer;
+      }
+
+      .option-letter {
+        font-weight: 700;
+      }
+    }
+  }
+
+  .box-footer {
+    display: flex;
+    justify-content: flex-end;
+
+    .btn-complete {
+      background-color: #6E524B;
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+
+      &:hover {
+        background-color: #59413B;
+      }
+    }
+  }
+}
+
+/* Rechte Spalte: Live Results */
+.results-section {
+  padding-top: 20px;
+
+  .results-title {
+    font-family: 'Nerko One', sans-serif;
+    font-size: 28px;
+    font-weight: 400;
+    margin: 0 0 24px;
+    color: #2B2132;
+
+    .live-tag {
+      color: #F5B971;
+      margin-left: 6px;
+    }
+  }
+
+  .result-block {
+    margin-bottom: 24px;
+
+    h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 18px 1fr 38px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+
+      .bar-letter {
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .bar-track {
+        height: 10px;
+        background-color: #EAEAEA;
+        border-radius: 6px;
+        overflow: hidden;
+
+        .bar-fill {
+          height: 100%;
+          background-color: #F5B971;
+          border-radius: 6px;
+          transition: width 0.3s ease;
+        }
+      }
+
+      .bar-percent {
+        font-size: 12px;
+        font-weight: 700;
+        color: #E08A3C;
+        text-align: right;
+      }
+    }
+  }
+
+  .empty-results {
+    .empty-intro {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #2B2132;
+      margin: 0 0 80px;
+    }
+
+    .empty-status {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2B2132;
+      padding-left: 24px;
+    }
+  }
+}

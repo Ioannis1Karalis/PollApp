@@ -1,0 +1,82 @@
+<div class="detail-page">
+  <!-- Top Navigation -->
+  <header class="top-bar">
+    <a routerLink="/" class="logo">
+      <img src="assets/img/logo/logo-purple.png" alt="Poll App Logo">
+    </a>
+    <button class="btn-create" routerLink="/">Create survey</button>
+  </header>
+
+  <main class="content-grid">
+    <!-- LINKE SPALTE: Umfrage ausfüllen -->
+    <section class="survey-box">
+      <span class="badge-published">Published</span>
+
+      <div class="meta-row">
+        <span>Ends on {{ survey.endDate }}</span>
+        <span>Category: {{ survey.category }}</span>
+      </div>
+
+      <h1 class="survey-title">{{ survey.title }}</h1>
+      <p class="survey-description">{{ survey.description }}</p>
+
+      <div class="questions-grid">
+        <div class="question-item" *ngFor="let q of survey.questions; let qIndex = index">
+          <h3 class="question-title">{{ qIndex + 1 }}. {{ q.text }}</h3>
+          <p class="hint" *ngIf="q.allowMultiple">More than one answers are possible.</p>
+
+          <div class="options-list">
+            <label class="option-row" *ngFor="let opt of q.options; let oIndex = index">
+              <input
+                type="checkbox"
+                [checked]="opt.selected"
+                (change)="toggleOption(q, opt)"
+              />
+              <span class="option-letter">{{ String.fromCharCode(65 + oIndex) }}.</span>
+              <span class="option-text">{{ opt.label }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="box-footer">
+        <button class="btn-complete" (click)="completeSurvey()">Complete survey</button>
+      </div>
+    </section>
+
+    <!-- RECHTE SPALTE: Live Ergebnisse -->
+    <aside class="results-section">
+      <h2 class="results-title">
+        Survey results <span class="live-tag">LIVE</span>
+      </h2>
+
+      <!-- Zustand 1: Es gibt bereits Ergebnisse -->
+      <div class="results-list" *ngIf="hasResults; else noResults">
+        <div class="result-block" *ngFor="let q of survey.questions; let qIndex = index">
+          <h4>{{ qIndex + 1 }}. {{ q.text }}</h4>
+
+          <div class="bar-row" *ngFor="let opt of q.options; let oIndex = index">
+            <span class="bar-letter">{{ String.fromCharCode(65 + oIndex) }}</span>
+            <div class="bar-track">
+              <div
+                class="bar-fill"
+                [style.width.%]="getPercentage(q, opt.votes)"
+              ></div>
+            </div>
+            <span class="bar-percent">{{ getPercentage(q, opt.votes) }}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zustand 2: Noch keine Ergebnisse -->
+      <ng-template #noResults>
+        <div class="empty-results">
+          <p class="empty-intro">
+            Results will be shown here after participants complete the survey.
+          </p>
+          <p class="empty-status">There are no answers yet.</p>
+        </div>
+      </ng-template>
+    </aside>
+  </main>
+</div>
