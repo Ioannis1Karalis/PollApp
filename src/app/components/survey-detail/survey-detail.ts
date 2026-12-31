@@ -1,19 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-
-interface SurveyOption {
-  label: string;
-  votes: number;
-  selected?: boolean;
-}
-
-interface SurveyQuestion {
-  id: number;
-  text: string;
-  allowMultiple: boolean;
-  options: SurveyOption[];
-}
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { SupabaseService } from '../../services/supabase';
 
 @Component({
   selector: 'app-survey-detail',
@@ -22,66 +10,65 @@ interface SurveyQuestion {
   templateUrl: './survey-detail.html',
   styleUrls: ['./survey-detail.scss']
 })
-
-export class SurveyDetailComponent {
+export class SurveyDetailComponent implements OnInit {
   String = String;
+  survey = signal<any>(null);
+  hasResults = signal<boolean>(false);
 
-  // Zum Testen einfach auf false stellen, um die "no results yet"-Ansicht zu sehen
-  hasResults = true;
+  constructor(
+    private route: ActivatedRoute,
+    private supabaseService: SupabaseService
+  ) {}
 
-  survey = {
-    title: "Let's Plan the Next Team Event Together",
-    endDate: '01.09.2025',
-    category: 'Team activities',
-    description: 'We want to create team activities that everyone will enjoy – share your preferences and ideas in our survey to help us plan better experiences together.',
-    questions: [
-      {
-        id: 1,
-        text: 'Which date would work best for you?',
-        allowMultiple: true,
-        options: [
-          { label: '19.09.2025, Friday', votes: 27 },
-          { label: '10.10.2025, Friday', votes: 44 },
-          { label: '11.10.2025, Saturday', votes: 3 },
-          { label: '31.10.2025, Friday', votes: 26 }
-        ]
-      },
-      {
-        id: 2,
-        text: 'Choose the activities you prefer',
-        allowMultiple: true,
-        options: [
-          { label: 'Outdoor adventure like kayaking', votes: 60 },
-          { label: 'Office Costume Party', votes: 0 },
-          { label: 'Bowling, mini-golf, volleyball', votes: 14 },
-          { label: 'Beach party, Music & cocktails', votes: 26 },
-          { label: 'Escape room', votes: 0 }
-        ]
-      }
-    ] as SurveyQuestion[]
-  };
+  async ngOnInit() {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) await this.loadSurvey(id);
+  }
 
-  toggleOption(question: SurveyQuestion, option: SurveyOption): void {
-    if (!question.allowMultiple) {
-      question.options.forEach(opt => (opt.selected = false));
+  async loadSurvey(id: string) {
+    try {
+      const data = await this.supabaseService.getSurveyById(id);
+      console.log('Geladene Umfrage:', data);
+      this.survey.set(data);
+      this.checkIfHasResults(data);
+    } catch (err) {
+      console.error('Fehler beim Laden der Umfrage:', err);
+    }
+  }
+
+  checkIfHasResults(data: any) {
+    const questions = data?.questions || [];
+    const totalVotes = questions.reduce((sum: number, q: any) =>
+      sum + (q.options_data || []).reduce((s: number, o: any) => s + (o.votes || 0), 0), 0
+    );
+    this.hasResults.set(totalVotes > 0);
+  }
+
+  toggleOption(question: any, option: any): void {
+    if (!question.allow_multiple) {
+      question.options_data.forEach((opt: any) => (opt.selected = false));
     }
     option.selected = !option.selected;
   }
 
-  getPercentage(question: SurveyQuestion, votes: number): number {
-    const total = question.options.reduce((sum, opt) => sum + opt.votes, 0);
-    return total === 0 ? 0 : Math.round((votes / total) * 100);
+  getPercentage(question: any, votes: number): number {
+    const total = (question.options_data || []).reduce((sum: number, opt: any) => sum + (opt.votes || 0), 0);
+    return total === 0 ? 0 : Math.round(((votes || 0) / total) * 100);
   }
 
-  completeSurvey(): void {
-    this.survey.questions.forEach(q => {
-      q.options.forEach(opt => {
-        if (opt.selected) {
-          opt.votes += 1;
-          opt.selected = false;
-        }
-      });
-    });
-    this.hasResults = true;
+  async completeSurvey() {
+    const current = this.survey();
+    if (!current) return;
+
+    for (const q of current.questions) {
+      const updatedOptions = q.options_data.map((opt: any) => ({
+        label: opt.label,
+        votes: opt.selected ? (opt.votes || 0) + 1 : (opt.votes || 0)
+      }));
+      await this.supabaseService.updateQuestionOptions(q.id, updatedOptions);
+      q.options_data = updatedOptions;
+    }
+    this.survey.set({ ...current });
+    this.hasResults.set(true);
   }
 }

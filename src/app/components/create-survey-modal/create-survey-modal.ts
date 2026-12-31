@@ -1,55 +1,51 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { SupabaseService } from '../../services/supabase'; 
 
 @Component({
   selector: 'app-create-survey-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule], // Behebt die formGroup und ngFor Fehler
+  imports: [ReactiveFormsModule, CommonModule], 
   templateUrl: './create-survey-modal.html',
   styleUrls: ['./create-survey-modal.scss']
 })
 export class CreateSurveyModalComponent {
-  @Output() close = new EventEmitter<void>(); // Um das Modal von außen zu schließen
+  @Output() close = new EventEmitter<void>(); 
   surveyForm: FormGroup;
 
   String = String;
 
   categories = ['Team activities', 'Gaming & Entertainment', 'Health & Wellness'];
 
-  constructor(private fb: FormBuilder) {
+  constructor(
+
+    private fb: FormBuilder, 
+    private supabaseService: SupabaseService) {
+
     this.surveyForm = this.fb.group({
-      // Pflichtfeld
       surveyName: ['', Validators.required],
-      // Optional
       endDate: [''],
-      // Pflichtfeld
       category: ['', Validators.required],
-      // Optional
       description: [''],
-      // FormArray für dynamische Fragen
       questions: this.fb.array([this.createQuestion()])
     });
   }
 
-  // Erstellt eine neue Frage-Gruppe
   createQuestion(): FormGroup {
     return this.fb.group({
-      questionText: ['', Validators.required], // Pflichtfeld
+      questionText: ['', Validators.required], 
       allowMultiple: [false],
-      // Standardmäßig 2 Antworten pro Frage
       answers: this.fb.array([this.createAnswer(), this.createAnswer()])
     });
   }
 
-  // Erstellt eine neue Antwort-Gruppe
   createAnswer(): FormGroup {
     return this.fb.group({
-      answerText: ['', Validators.required] // Pflichtfeld
+      answerText: ['', Validators.required]
     });
   }
 
-  // --- Getter für einfacheres Zugreifen im HTML ---
   get questions() {
     return this.surveyForm.get('questions') as FormArray;
   }
@@ -58,7 +54,6 @@ export class CreateSurveyModalComponent {
     return this.questions.at(questionIndex).get('answers') as FormArray;
   }
 
-  // --- Aktionen ---
   addQuestion() {
     this.questions.push(this.createQuestion());
   }
@@ -84,13 +79,16 @@ export class CreateSurveyModalComponent {
     this.close.emit();
   }
 
-  publish() {
-    if (this.surveyForm.valid) {
-      console.log('Formular Daten bereit für Supabase:', this.surveyForm.value);
-      // Hier rufen wir später deinen SupabaseService auf!
-    } else {
-      // Markiert alle Felder als "berührt", um Fehler anzuzeigen
+  async publish() {
+    if (this.surveyForm.invalid) {
       this.surveyForm.markAllAsTouched();
+      return;
+    }
+    try {
+      await this.supabaseService.createSurvey(this.surveyForm.value);
+      this.closeModal();
+    } catch (err) {
+      console.error('Fehler beim Speichern:', err);
     }
   }
 }
