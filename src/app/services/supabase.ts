@@ -68,6 +68,7 @@ async createSurvey(formData: any) {
         end_date: formData.endDate || null,
         category: formData.category,
         description: formData.description || null,
+        status: 'published',
       })
       .select()
       .single();

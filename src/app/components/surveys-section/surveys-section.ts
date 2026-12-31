@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { SupabaseService } from '../../services/supabase'; 
+import { SupabaseService } from '../../services/supabase';
 
 @Component({
   selector: 'app-surveys-section',
