@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, signal } from '@angular/core';
+import { Router } from '@angular/router'; 
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { SupabaseService } from '../../services/supabase'; 
@@ -16,6 +17,9 @@ export class CreateSurveyModalComponent {
 
   String = String;
   isCategoryOpen = false;
+  showPublishedOverlay = signal(false);
+  isPublishing = signal(false);
+  createdSurveyId: string | number | null = null;
 
   categories = [
     'Team Activities',
@@ -26,10 +30,10 @@ export class CreateSurveyModalComponent {
     'Technology & Innovation',
   ];
 
-
   constructor(
 
     private fb: FormBuilder, 
+    private router: Router,
     private supabaseService: SupabaseService) {
 
     this.surveyForm = this.fb.group({
@@ -39,9 +43,10 @@ export class CreateSurveyModalComponent {
       description: [''],
       questions: this.fb.array([this.createQuestion()])
     });
+
   }
 
-   toggleCategory() {
+  toggleCategory() {
     this.isCategoryOpen = !this.isCategoryOpen;
   }
 
@@ -106,16 +111,30 @@ export class CreateSurveyModalComponent {
     this.close.emit();
   }
 
-  async publish() {
-    if (this.surveyForm.invalid) {
+async publish() {
+    if (this.surveyForm.invalid || this.isPublishing()) {
       this.surveyForm.markAllAsTouched();
       return;
     }
+
+    this.isPublishing.set(true);
     try {
-      await this.supabaseService.createSurvey(this.surveyForm.value);
-      this.closeModal();
+      const survey = await this.supabaseService.createSurvey(this.surveyForm.value);
+      this.createdSurveyId = survey.id;
+      this.showPublishedOverlay.set(true);
     } catch (err) {
       console.error('Fehler beim Speichern:', err);
+    } finally {
+      this.isPublishing.set(false);
     }
   }
+
+ closePublishedOverlay() {
+    this.showPublishedOverlay.set(false);
+    this.closeModal();
+    if (this.createdSurveyId) {
+      this.router.navigate(['/survey', this.createdSurveyId]);
+    }
+  }
+
 }

@@ -115,9 +115,20 @@
 
     </form>
 
-    <div class="modal-footer">
-      <button type="button" class="btn-publish" (click)="publish()">Publish</button>
+   <div class="modal-footer">
+      <button type="button" class="btn-publish" [disabled]="isPublishing()" (click)="publish()">
+        Publish
+      </button>
     </div>
+
+    @if (showPublishedOverlay()) {
+      <div class="published-overlay" (click)="closePublishedOverlay()">
+        <div class="published-box" (click)="$event.stopPropagation()">
+          <p class="published-text">Your survey is now<br>published</p>
+          <button type="button" class="published-close" (click)="closePublishedOverlay()">✕</button>
+        </div>
+      </div>
+    }
 
   </div>
 </div>
