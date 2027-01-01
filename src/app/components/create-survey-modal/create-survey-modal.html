@@ -34,15 +34,32 @@
               </div>
             </div>
             
-            <div class="form-group">
-              <label>Choose category <span class="required-asterisk">*</span></label>
-              <select formControlName="category" [class.invalid]="surveyForm.get('category')?.invalid && surveyForm.get('category')?.touched">
-                <option value="" disabled selected>Select...</option>
-                @for (cat of categories; track cat) {
-                  <option [value]="cat">{{ cat }}</option>
-                }
-              </select>
-            </div>
+            <div class="form-group category-dropdown-wrapper">
+  <button
+    type="button"
+    class="category-trigger"
+    [class.open]="isCategoryOpen"
+    [class.invalid]="surveyForm.get('category')?.invalid && surveyForm.get('category')?.touched"
+    (click)="toggleCategory()"
+  >
+    <span>{{ surveyForm.get('category')?.value || 'Choose category' }}</span>
+    <span class="dropdown-arrow"></span>
+  </button>
+
+  @if (isCategoryOpen) {
+    <ul class="category-menu">
+      @for (cat of categories; track cat) {
+        <li
+          class="category-option"
+          [class.selected]="surveyForm.get('category')?.value === cat"
+          (click)="selectCategory(cat)"
+        >
+          {{ cat }}
+        </li>
+      }
+    </ul>
+  }
+</div>
           </div>
         </div>
 

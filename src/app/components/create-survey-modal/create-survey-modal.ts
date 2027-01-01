@@ -15,8 +15,17 @@ export class CreateSurveyModalComponent {
   surveyForm: FormGroup;
 
   String = String;
+  isCategoryOpen = false;
 
-  categories = ['Team activities', 'Gaming & Entertainment', 'Health & Wellness'];
+  categories = [
+    'Team Activities',
+    'Health & Wellness',
+    'Gaming & Entertainment',
+    'Education & Learning',
+    'Lifestyle & Preferences',
+    'Technology & Innovation',
+  ];
+
 
   constructor(
 
@@ -30,6 +39,16 @@ export class CreateSurveyModalComponent {
       description: [''],
       questions: this.fb.array([this.createQuestion()])
     });
+  }
+
+   toggleCategory() {
+    this.isCategoryOpen = !this.isCategoryOpen;
+  }
+
+  selectCategory(cat: string) {
+    this.surveyForm.get('category')?.setValue(cat);
+    this.surveyForm.get('category')?.markAsTouched();
+    this.isCategoryOpen = false;
   }
 
   createQuestion(): FormGroup {
@@ -58,11 +77,9 @@ export class CreateSurveyModalComponent {
     this.questions.push(this.createQuestion());
   }
 
-
   addAnswer(questionIndex: number) {
     this.getAnswers(questionIndex).push(this.createAnswer());
   }
-
 
   clearField(fieldName: string) {
     this.surveyForm.get(fieldName)?.reset('');
