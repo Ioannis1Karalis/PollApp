@@ -58,20 +58,30 @@ export class CreateSurveyModalComponent {
     this.questions.push(this.createQuestion());
   }
 
-  removeQuestion(index: number) {
-    if (this.questions.length > 1) {
-      this.questions.removeAt(index);
-    }
-  }
 
   addAnswer(questionIndex: number) {
     this.getAnswers(questionIndex).push(this.createAnswer());
+  }
+
+
+  clearField(fieldName: string) {
+    this.surveyForm.get(fieldName)?.reset('');
+  }
+
+  removeQuestion(index: number) {
+    if (this.questions.length > 1) {
+      this.questions.removeAt(index);
+    } else {
+      this.questions.setControl(index, this.createQuestion());
+    }
   }
 
   removeAnswer(questionIndex: number, answerIndex: number) {
     const answers = this.getAnswers(questionIndex);
     if (answers.length > 1) {
       answers.removeAt(answerIndex);
+    } else {
+      answers.at(answerIndex).reset({ answerText: '' });
     }
   }
 

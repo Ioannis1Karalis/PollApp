@@ -17,7 +17,7 @@
             <label>Survey name <span class="required-asterisk">*</span></label>
             <div class="input-with-icon">
               <input type="text" formControlName="surveyName" [class.invalid]="surveyForm.get('surveyName')?.invalid && surveyForm.get('surveyName')?.touched">
-              <button type="button" class="icon-btn">
+              <button type="button" class="icon-btn" (click)="clearField('surveyName')">
                 <img src="assets/img/trash.png" alt="trash icon">
               </button>
             </div>
@@ -28,7 +28,7 @@
               <label>Set end date <span>(optional)</span></label>
               <div class="input-with-icon">
                 <input type="date" formControlName="endDate">
-                <button type="button" class="icon-btn">
+                <button type="button" class="icon-btn" (click)="clearField('endDate')">
                     <img src="assets/img/trash.png" alt="trash icon">
                 </button>
               </div>
@@ -49,7 +49,7 @@
             <label>Describing text <span>(optional)</span></label>
             <div class="textarea-with-icon">
               <textarea formControlName="description" rows="4"></textarea>
-              <button type="button" class="icon-btn">
+              <button type="button" class="icon-btn" (click)="clearField('description')">
                 <img src="assets/img/trash.png" alt="trash icon">
               </button>
             </div>
@@ -66,7 +66,7 @@
                 <img src="assets/img/trash.png" alt="trash icon">
             </button>
           </div>
-          <input type="text" formControlName="questionText" placeholder="Which date would work best for you?" [class.invalid]="question.get('questionText')?.invalid && question.get('questionText')?.touched">
+          <input type="text" formControlName="questionText" [class.invalid]="question.get('questionText')?.invalid && question.get('questionText')?.touched">
 
           <div class="answers-header">
             <label>Answers <span class="required-asterisk">*</span></label>
