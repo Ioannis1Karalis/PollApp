@@ -3,72 +3,91 @@
     <a routerLink="/" class="logo">
       <img src="assets/img/logo/logo-purple.png" alt="Poll App Logo">
     </a>
-    <button class="btn-create" routerLink="/">Create survey</button>
+    <button class="btn-create" (click)="isModalOpen = true">Create survey</button>
   </header>
 
-  <main class="content-grid" *ngIf="survey() as s">
-    <section class="survey-box">
-      <span class="badge-published">Published</span>
+  @if (survey(); as s) {
+    <main class="content-grid">
+      <section class="survey-box">
+        <span class="badge-published">Published</span>
 
-      <div class="meta-row">
-        <span *ngIf="s.end_date">Ends on {{ s.end_date | date:'dd.MM.yyyy' }}</span>
-        <span>Category: {{ s.category }}</span>
-      </div>
-
-      <h1 class="survey-title">{{ s.title }}</h1>
-      <p class="survey-description">{{ s.description }}</p>
-
-      <div class="questions-grid">
-        <div class="question-item" *ngFor="let q of s.questions; let qIndex = index">
-          <h3 class="question-title">{{ qIndex + 1 }}. {{ q.question_text }}</h3>
-          <p class="hint" *ngIf="q.allow_multiple">More than one answers are possible.</p>
-
-          <div class="options-list">
-            <label class="option-row" *ngFor="let opt of q.options_data; let oIndex = index">
-              <input
-                type="checkbox"
-                [checked]="opt.selected"
-                (change)="toggleOption(q, opt)"
-              />
-              <span class="option-letter">{{ String.fromCharCode(65 + oIndex) }}.</span>
-              <span class="option-text">{{ opt.label }}</span>
-            </label>
-          </div>
+        <div class="meta-row">
+          @if (s.end_date) {
+            <span>Ends on {{ s.end_date | date:'dd.MM.yyyy' }}</span>
+          }
+          <span>Category: {{ s.category }}</span>
         </div>
-      </div>
 
-      <div class="box-footer">
-        <button class="btn-complete" (click)="completeSurvey()">Complete survey</button>
-      </div>
-    </section>
+        <h1 class="survey-title">{{ s.title }}</h1>
+        <p class="survey-description">{{ s.description }}</p>
 
-    <aside class="results-section">
-      <h2 class="results-title">
-        Survey results <span class="live-tag">LIVE</span>
-      </h2>
+        <div class="questions-grid">
+          @for (q of s.questions; track q.id; let qIndex = $index) {
+            <div class="question-item">
+              <h3 class="question-title">{{ qIndex + 1 }}. {{ q.question_text }}</h3>
 
-      <div class="results-list" *ngIf="hasResults(); else noResults">
-        <div class="result-block" *ngFor="let q of s.questions; let qIndex = index">
-          <h4>{{ qIndex + 1 }}. {{ q.question_text }}</h4>
+              @if (q.allow_multiple) {
+                <p class="hint">More than one answers are possible.</p>
+              }
 
-          <div class="bar-row" *ngFor="let opt of q.options_data; let oIndex = index">
-            <span class="bar-letter">{{ String.fromCharCode(65 + oIndex) }}</span>
-            <div class="bar-track">
-              <div class="bar-fill" [style.width.%]="getPercentage(q, opt.votes)"></div>
+              <div class="options-list">
+                @for (opt of q.options_data; track $index; let oIndex = $index) {
+                  <label class="option-row">
+                    <input
+                      type="checkbox"
+                      [checked]="opt.selected"
+                      (change)="toggleOption(q, opt)"
+                    />
+                    <span class="option-letter">{{ String.fromCharCode(65 + oIndex) }}.</span>
+                    <span class="option-text">{{ opt.label }}</span>
+                  </label>
+                }
+              </div>
             </div>
-            <span class="bar-percent">{{ getPercentage(q, opt.votes) }}%</span>
-          </div>
+          }
         </div>
-      </div>
 
-      <ng-template #noResults>
-        <div class="empty-results">
-          <p class="empty-intro">
-            Results will be shown here after participants complete the survey.
-          </p>
-          <p class="empty-status">There are no answers yet.</p>
+        <div class="box-footer">
+          <button class="btn-complete" (click)="completeSurvey()">Complete survey</button>
         </div>
-      </ng-template>
-    </aside>
-  </main>
+      </section>
+
+      <aside class="results-section">
+        <h2 class="results-title">
+          Survey results <span class="live-tag">LIVE</span>
+        </h2>
+
+        @if (hasResults()) {
+          <div class="results-list">
+            @for (q of s.questions; track q.id; let qIndex = $index) {
+              <div class="result-block">
+                <h4>{{ qIndex + 1 }}. {{ q.question_text }}</h4>
+
+                @for (opt of q.options_data; track $index; let oIndex = $index) {
+                  <div class="bar-row">
+                    <span class="bar-letter">{{ String.fromCharCode(65 + oIndex) }}</span>
+                    <div class="bar-track">
+                      <div class="bar-fill" [style.width.%]="getPercentage(q, opt.votes)"></div>
+                    </div>
+                    <span class="bar-percent">{{ getPercentage(q, opt.votes) }}%</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-results">
+            <p class="empty-intro">
+              Results will be shown here after participants complete the survey.
+            </p>
+            <p class="empty-status">There are no answers yet.</p>
+          </div>
+        }
+      </aside>
+    </main>
+  }
+
+  @if (isModalOpen) {
+    <app-create-survey-modal (close)="isModalOpen = false"></app-create-survey-modal>
+  }
 </div>

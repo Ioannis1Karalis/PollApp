@@ -5,15 +5,13 @@
     <h3 class="subsection-title">Ending soon surveys</h3>
     
     <div class="cards-grid">
-      <div
-        class="survey-card"
-        *ngFor="let survey of endingSoonSurveys"
-        [routerLink]="['/survey', survey.id]"
-      >
-        <span class="category">{{ survey.category }}</span>
-        <h4 class="card-title">{{ survey.title }}</h4>
-        <span class="tag">{{ getEndsInLabel(survey.end_date) }}</span>
-      </div>
+      @for (survey of endingSoonSurveys; track survey.id) {
+        <div class="survey-card" [routerLink]="['/survey', survey.id]">
+          <span class="category">{{ survey.category }}</span>
+          <h4 class="card-title">{{ survey.title }}</h4>
+          <span class="tag">{{ getEndsInLabel(survey.end_date) }}</span>
+        </div>
+      }
     </div>
   </div>
 
@@ -29,17 +27,15 @@
     </div>
 
     <div class="survey-list">
-      <div
-        class="list-item"
-        *ngFor="let survey of surveys"
-        [routerLink]="['/survey', survey.id]"
-      >
-        <div class="item-info">
-          <span class="category">{{ survey.category }}</span>
-          <h4 class="item-title">{{ survey.title }}</h4>
+      @for (survey of surveys; track survey.id) {
+        <div class="list-item" [routerLink]="['/survey', survey.id]">
+          <div class="item-info">
+            <span class="category">{{ survey.category }}</span>
+            <h4 class="item-title">{{ survey.title }}</h4>
+          </div>
+          <span class="tag">{{ getEndsInLabel(survey.end_date) }}</span>
         </div>
-        <span class="tag">{{ getEndsInLabel(survey.end_date) }}</span>
-      </div>
+      }
     </div>
   </div>
 </section>

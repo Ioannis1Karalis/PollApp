@@ -2,11 +2,12 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { SupabaseService } from '../../services/supabase';
+import { CreateSurveyModalComponent } from '../create-survey-modal/create-survey-modal';
 
 @Component({
   selector: 'app-survey-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, CreateSurveyModalComponent],
   templateUrl: './survey-detail.html',
   styleUrls: ['./survey-detail.scss']
 })
@@ -14,6 +15,7 @@ export class SurveyDetailComponent implements OnInit {
   String = String;
   survey = signal<any>(null);
   hasResults = signal<boolean>(false);
+  isModalOpen = false;
 
   constructor(
     private route: ActivatedRoute,
